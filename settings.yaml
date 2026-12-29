@@ -290,6 +290,13 @@ spec:
           label: 暗色模式图片柔和压暗
           help: 开启后，暗色模式下正文图片默认轻微降低亮度，悬停或灯箱查看时恢复原亮度
           value: true
+        - $formkit: switch
+          name: toc_collapse_enabled
+          id: toc_collapse_enabled
+          key: toc_collapse_enabled
+          label: 自动折叠文章目录子标题
+          help: 关闭（默认）时始终完整展开所有层级目录；开启后仅展开当前阅读章节的子标题
+          value: false
 
     # 页脚设置
     - group: footer_card

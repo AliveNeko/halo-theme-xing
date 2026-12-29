@@ -42,8 +42,8 @@
     </th:block>
     <p th:if="${#lists.isEmpty(posts.items)}" class="text-base text-zinc-500 dark:text-[#a8a496] py-6">暂无文章</p>
     <ul th:if="${posts.hasPrevious() or posts.hasNext()}" class="flex justify-between pt-3 text-base">
-      <li th:if="${posts.hasNext()}"><a th:href="@{${posts.nextUrl}}"><span>下一页</span></a></li>
       <li th:if="${posts.hasPrevious()}"><a th:href="@{${posts.prevUrl}}"><span>上一页</span></a></li>
+      <li th:if="${posts.hasNext()}" class="ml-auto"><a th:href="@{${posts.nextUrl}}"><span>下一页</span></a></li>
     </ul>
   </div>
 </th:block>

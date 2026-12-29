@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{modules/layout :: html(title = ${post.spec.title} + ' - ' + ${site.title}, content = ~{::content}, head = ~{::head})}">
 
 <th:block th:fragment="head">
@@ -10,6 +11,7 @@
   <div class="post-content"
        th:with="postTimeSet=${theme.config.layout?.post_time_set ?: 'iso'},
                 copyrightEnabled=${(theme.config.post_settings?.post_copyright_enabled ?: 'open') == 'open'},
+                tocCollapseEnabled=${theme.config.post_settings?.toc_collapse_enabled == true or theme.config.post_settings?.toc_collapse_enabled == 'true'},
                 siteUrlClean=${not #strings.isEmpty(site.url) and #strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : (site.url ?: '')},
                 postFullUrl=${siteUrlClean + (post.status.permalink ?: '')}">
     <article>
@@ -36,6 +38,20 @@
              th:title="${category.spec.displayName}"
              th:text="${category.spec.displayName}"></a>
         </span>
+        <span class="post-admin-actions inline-flex items-center gap-2 ml-2"
+              sec:authorize="hasAnyRole('super-role', 'post-editor')">
+          <a th:href="@{/console/posts/editor(name=${post.metadata.name}, returnToView='true')}"
+             title="在后台编辑此文章（保存后返回本页）"
+             class="inline-flex items-center gap-0.5 text-emerald-600 hover:underline dark:text-[#a9dc76]">
+            <i class="ri-edit-line"></i><span>编辑</span>
+          </a>
+          <a th:href="@{/console/posts(keyword=${post.spec.title})}"
+             target="_blank" rel="noopener noreferrer"
+             title="在文章管理列表中筛选定位此文章"
+             class="inline-flex items-center gap-0.5 text-zinc-500 hover:text-zinc-900 hover:underline dark:text-[#b5b1a4] dark:hover:text-[#f2f0e8]">
+            <i class="ri-settings-3-line"></i><span>管理</span>
+          </a>
+        </span>
       </div>
       <div class="post-content-box">
         <div class="halo-content post-body" th:utext="${post.content?.content}"></div>
@@ -47,7 +63,8 @@
              class="text-sm !text-sky-600 bg-sky-100 rounded-sm px-2 py-0.5 hover:underline dark:bg-[#78dce8]/12 dark:!text-[#78dce8]"></a>
         </div>
       </div>
-      <aside id="post-toc-aside" class="post-toc-aside" aria-label="文章目录">
+      <aside id="post-toc-aside" class="post-toc-aside" aria-label="文章目录"
+             th:attr="data-toc-collapse=${tocCollapseEnabled}">
         <div class="post-toc-header">
           <span class="post-toc-title">
             <i class="ri-list-check-2"></i>

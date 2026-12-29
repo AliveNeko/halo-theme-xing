@@ -7,7 +7,7 @@
 
 ## 1. 项目定位
 
-- **项目名称**：`halo-theme-xing`（主题标识 `theme-xing`，当前版本 `0.1.0`）
+- **项目名称**：`halo-theme-xing`（主题标识 `theme-xing`，当前版本 `0.1.1`）
 - **目标仓库**：`https://github.com/AliveNeko/halo-theme-xing`
 - **目标 Halo 版本**：`>=2.28.0`
 - **技术栈**：Thymeleaf 3.1 + Tailwind CSS v4 + `@halo-dev/theme-package-cli`
@@ -98,7 +98,7 @@
 
 ```text
 halo-theme-xing/
-├── theme.yaml               # 主题元数据（theme-xing v0.1.0，requires >=2.28.0）
+├── theme.yaml               # 主题元数据（theme-xing v0.1.1，requires >=2.28.0）
 ├── settings.yaml            # 主题设置表单定义（theme-xing-setting）
 ├── annotation-setting.yaml  # Link 元数据扩展（hide 开关）
 ├── package.json             # Tailwind CSS v4 构建与 theme-package 打包脚本
