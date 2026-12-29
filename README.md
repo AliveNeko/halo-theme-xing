@@ -4,7 +4,7 @@
 
 ## 基本信息
 
-- **主题标识**：`theme-xing`（显示名 `Xing`，当前版本 `0.1.1`）
+- **主题标识**：`theme-xing`（显示名 `Xing`，当前版本 `0.1.2`）
 - **目标 Halo 版本**：`>=2.28.0`
 - **开发规范**：详见 [`AGENTS.md`](./AGENTS.md)
 - **审计与验证记录**：详见 [`docs/baseline-audit.md`](./docs/baseline-audit.md)
@@ -35,10 +35,10 @@
 
 ### 方式二：远程下载安装
 
-在 Halo 管理后台进入 **外观 → 主题 → 主题管理 → 安装 → 远程下载**，粘贴对应版本的 Release 附件直链（以 `v0.1.1` 为例）：
+在 Halo 管理后台进入 **外观 → 主题 → 主题管理 → 安装 → 远程下载**，粘贴对应版本的 Release 附件直链（以 `v0.1.2` 为例）：
 
 ```text
-https://github.com/AliveNeko/halo-theme-xing/releases/download/v0.1.1/theme-xing-0.1.1.zip
+https://github.com/AliveNeko/halo-theme-xing/releases/download/v0.1.2/theme-xing-0.1.2.zip
 ```
 
 ### 上线前预览与启用
@@ -55,7 +55,7 @@ https://github.com/AliveNeko/halo-theme-xing/releases/download/v0.1.1/theme-xing
 
 ```text
 halo-theme-xing/
-├── theme.yaml               # 主题元数据（theme-xing v0.1.1，requires >=2.28.0）
+├── theme.yaml               # 主题元数据（theme-xing v0.1.2，requires >=2.28.0）
 ├── settings.yaml            # 主题设置表单定义（theme-xing-setting）
 ├── annotation-setting.yaml  # 友链（Link）隐藏标记元数据设置
 ├── package.json             # Tailwind CSS v4 构建与 @halo-dev/theme-package-cli 打包配置

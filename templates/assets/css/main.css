@@ -1401,6 +1401,42 @@ html.dark .fancybox__content {
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
 }
 
+/* 轻量提示 Toast（社交微信号复制等） */
+.xing-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 2rem;
+    transform: translate(-50%, 10px);
+    z-index: 1200;
+    padding: 0.55rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f4f4f5;
+    background-color: rgba(39, 39, 42, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: calc(100vw - 2rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.xing-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+html.dark .xing-toast {
+    color: #f2f0e8;
+    background-color: rgba(64, 62, 57, 0.96);
+    border-color: rgba(169, 220, 118, 0.38);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+}
+
 /* 极简打印 / 导出 PDF 样式 */
 @media print {
     @page {
@@ -1418,6 +1454,7 @@ html.dark .fancybox__content {
     .post-admin-actions,
     .post-pagination,
     search-modal,
+    .xing-toast,
     .fancybox__container,
     .photo-groups-nav,
     .photo-pagination,

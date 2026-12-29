@@ -695,6 +695,65 @@
         });
       }
 
+      function initSocialCopy() {
+        var btns = document.querySelectorAll('.social-copy-btn');
+        if (!btns.length) return;
+        var toastEl = null;
+        var toastTimer = null;
+
+        function showToast(msg) {
+          if (!toastEl) {
+            toastEl = document.createElement('div');
+            toastEl.className = 'xing-toast';
+            toastEl.setAttribute('role', 'status');
+            toastEl.setAttribute('aria-live', 'polite');
+            document.body.appendChild(toastEl);
+          }
+          toastEl.textContent = msg;
+          toastEl.classList.add('is-visible');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toastEl.classList.remove('is-visible');
+          }, 2200);
+        }
+
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', 'readonly');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.pointerEvents = 'none';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          return ok;
+        }
+
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var text = btn.getAttribute('data-copy-text') || '';
+            var label = btn.getAttribute('data-copy-label') || '微信号';
+            if (!text) return;
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+              navigator.clipboard.writeText(text).then(function () {
+                showToast('已复制' + label + '：' + text);
+              }).catch(function () {
+                showToast(fallbackCopy(text) ? ('已复制' + label + '：' + text) : ('复制失败，请手动复制：' + text));
+              });
+            } else {
+              showToast(fallbackCopy(text) ? ('已复制' + label + '：' + text) : ('复制失败，请手动复制：' + text));
+            }
+          });
+        });
+      }
+
       function initMomentTagHighlight() {
         var nav = document.querySelector('.moment-tags-nav');
         if (!nav) return;
@@ -720,6 +779,7 @@
           initMobileMenu();
           initPhotoGroupHighlight();
           initMomentTagHighlight();
+          initSocialCopy();
         } catch (err) {
           console.error('Theme init error:', err);
         }

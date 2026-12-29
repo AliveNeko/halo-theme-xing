@@ -1,11 +1,11 @@
 # 主题能力与 Halo 2.28+ 验证记录
 
-> 本文档记录 `halo-theme-xing`（`theme-xing v0.1.1`）的核心实现、兼容性要点与 Halo `2.28.1` 实测验证结果。
+> 本文档记录 `halo-theme-xing`（`theme-xing v0.1.2`）的核心实现、兼容性要点与 Halo `2.28.1` 实测验证结果。
 
 ## 1. 核心特性与规范实现
 
 ### 1.1 主题元数据与配置
-- `theme.yaml`：`metadata.name: theme-xing`、`displayName: Xing`、`version: 0.1.1`、`requires: ">=2.28.0"`，`settingName: theme-xing-setting`，`configMapName: theme-xing-configMap`。
+- `theme.yaml`：`metadata.name: theme-xing`、`displayName: Xing`、`version: 0.1.2`、`requires: ">=2.28.0"`，`settingName: theme-xing-setting`，`configMapName: theme-xing-configMap`，`author.website: https://github.com/AliveNeko`。
 - `settings.yaml`：
   - 支持细微颗粒纹理（默认）/ 素雅褶皱纸纹 / 纯色 / 自定义图片四种背景模式；
   - 支持离线内置霞鹜文楷屏幕阅读版（默认）、MiSans 或自定义字体；
@@ -15,6 +15,8 @@
   - `post_settings.dark_image_dimming`（`switch`，默认 `true`）支持暗色模式正文图片柔和压暗（悬停/灯箱查看恢复原亮度）；
   - `post_settings.toc_collapse_enabled`（`switch`，默认 `false`）支持配置是否自动折叠文章目录子标题（默认完整展开所有层级）；
   - `info_card.socials` 与 `equipment_card.features` 升级为 Halo `2.28+` 的 `$formkit: array` + `itemFormMode: accordion` 手风琴折叠编辑模式（`features` 的 `itemLabels` 仅使用文本字段，避免空图片触发缩略图 400 请求）；
+  - `info_card.socials` 图标升级为内置 26 个离线 SVG 前置预览的可搜索/自定义 `select`，`url` 字段按图标互斥 `if:` 条件动态切换标签与提示（`preserve: true`）；前台智能补全 `mailto:`、QQ 客户端协议 `tencent://message/`、`https://t.me/`，微信支持二维码图片灯箱扫码与纯微信号一键复制（轻量 Toast 提示）；
+  - 页脚整合为两行右对齐展示（版权信息与 Powered by 同行，ICP 与公安备案号同行）；
   - `footer_card` 默认建站年份与版权名称/链接留空，模板自动回退至 `site.title` 与 `site.url`。
 
 ### 1.2 Thymeleaf 3.1 / Spring WebFlux 规范
@@ -43,9 +45,9 @@
 ## 3. 验证记录（Halo 2.28.1）
 
 ```text
-Theme and Halo versions: theme-xing v0.1.1 on Halo 2.28.1 (PostgreSQL 18, SPRING_THYMELEAF_CACHE=false)
+Theme and Halo versions: theme-xing v0.1.2 on Halo 2.28.1 (PostgreSQL 18, SPRING_THYMELEAF_CACHE=false)
 Commands run:
-  - pnpm add -D @halo-dev/content-css (2.28.0) & pnpm run build -> Tailwind CSS v4 + dist/theme-xing-0.1.1.zip
+  - pnpm add -D @halo-dev/content-css (2.28.0) & pnpm run build -> Tailwind CSS v4 + dist/theme-xing-0.1.2.zip
   - Verified CSS cascade order in output.css: properties -> theme -> base -> components (.halo-content) -> utilities
   - Static template/security/privacy scan -> 0 prohibited Thymeleaf expressions, 0 private leaks
   - Theme upgrade & reload via Halo Console API -> phase=READY, pageLayout.state=SUPPORTED
@@ -57,7 +59,9 @@ Routes and content states checked:
     /about (200), /equipment (200)
   - Every HTML page: unique <title>, balanced <main> (1/1), 0 Thymeleaf/SpEL template errors
 Settings checked:
-  - info_card.socials: array + accordion, existing item summary and expanded fields rendered cleanly
+  - info_card.socials: array + accordion, 26/26 offline SVG preview icons loaded (32x32), searchable & allowCreate verified; dynamic conditional url hints verified for mail/qq/wechat/telegram with preserve:true; frontend mailto, tencent://, https://t.me/, wechat copy toast & QR lightbox verified
+  - footer: two-line right-aligned layout verified with ICP & GA badges
+  - theme.yaml: author.website points to https://github.com/AliveNeko
   - equipment_card.features: array + accordion, text-only itemLabels with zero HTTP 400 thumbnail errors
   - post_settings.dark_image_dimming: switch toggle verified OFF (filter: none) and restored ON (filter: brightness(0.88))
   - post_settings.toc_collapse_enabled: switch toggle verified default false (0 collapsed) and true (sub-headings collapsed)

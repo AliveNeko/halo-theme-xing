@@ -29,12 +29,42 @@
             </li>
             <th:block th:if="${hasSocials}">
               <li th:each="social : ${theme.config.info_card.socials}"
-                  th:if="${(social?.enabled == true or social?.enabled == 'true') and not #strings.isEmpty(social?.url)}">
-                <a th:href="${social.url}"
-                   target="_blank"
-                   rel="noopener noreferrer"
+                  th:if="${(social?.enabled == true or social?.enabled == 'true') and not #strings.isEmpty(social?.url)}"
+                  th:with="rawUrl=${#strings.trim(social.url)},
+                           lowerUrl=${#strings.toLowerCase(rawUrl)},
+                           urlNoQuery=${#strings.contains(lowerUrl, '?') ? #strings.substringBefore(lowerUrl, '?') : lowerUrl},
+                           iconCls=${#strings.toLowerCase(social?.icon ?: '')},
+                           socialTitle=${#strings.isEmpty(social?.title) ? null : social.title},
+                           hasHttp=${#strings.startsWith(lowerUrl, 'http://') or #strings.startsWith(lowerUrl, 'https://')},
+                           isImage=${#strings.endsWith(urlNoQuery, '.png') or #strings.endsWith(urlNoQuery, '.jpg') or #strings.endsWith(urlNoQuery, '.jpeg') or #strings.endsWith(urlNoQuery, '.webp') or #strings.endsWith(urlNoQuery, '.gif') or #strings.endsWith(urlNoQuery, '.svg') or #strings.endsWith(urlNoQuery, '.avif')},
+                           isMailIcon=${#strings.contains(iconCls, 'ri-mail-')},
+                           isQqIcon=${#strings.contains(iconCls, 'ri-qq-')},
+                           isTgIcon=${#strings.contains(iconCls, 'ri-telegram-')},
+                           isWechatIcon=${#strings.contains(iconCls, 'ri-wechat-')},
+                           isWechatQr=${isWechatIcon and isImage},
+                           isWechatCopy=${isWechatIcon and not hasHttp and not isImage},
+                           tgUser=${#strings.startsWith(rawUrl, '@') ? #strings.substring(rawUrl, 1) : rawUrl},
+                           resolvedHref=${(isMailIcon and not hasHttp and not #strings.startsWith(lowerUrl, 'mailto:')) ? ('mailto:' + rawUrl) : ((isQqIcon and not hasHttp and not #strings.startsWith(lowerUrl, 'tencent://')) ? ('tencent://message/?uin=' + rawUrl + '&Site=&Menu=yes') : ((isTgIcon and not hasHttp and not #strings.startsWith(lowerUrl, 'tg://')) ? ('https://t.me/' + tgUser) : rawUrl))},
+                           isExternalHttp=${#strings.startsWith(#strings.toLowerCase(resolvedHref), 'http://') or #strings.startsWith(#strings.toLowerCase(resolvedHref), 'https://')}">
+                <button th:if="${isWechatQr}"
+                        type="button"
+                        data-fancybox="social-qrcode"
+                        th:attr="data-src=${rawUrl},data-caption=${socialTitle ?: '微信扫一扫'},title=${socialTitle ?: '微信'},aria-label=${socialTitle ?: '微信'}"
+                        class="inline-flex items-center cursor-pointer bg-transparent border-0 p-0 hover:text-zinc-900 dark:hover:text-[#f2f0e8] transition-colors">
+                  <i th:class="${social.icon}"></i>
+                </button>
+                <button th:if="${isWechatCopy}"
+                        type="button"
+                        class="social-copy-btn inline-flex items-center cursor-pointer bg-transparent border-0 p-0 hover:text-zinc-900 dark:hover:text-[#f2f0e8] transition-colors"
+                        th:attr="data-copy-text=${rawUrl},data-copy-label=${socialTitle ?: '微信号'},title=${'点击复制' + (socialTitle ?: '微信号') + '：' + rawUrl},aria-label=${'复制' + (socialTitle ?: '微信号')}">
+                  <i th:class="${social.icon}"></i>
+                </button>
+                <a th:if="${not isWechatQr and not isWechatCopy}"
+                   th:href="${resolvedHref}"
+                   th:target="${isExternalHttp ? '_blank' : null}"
+                   th:rel="${isExternalHttp ? 'noopener noreferrer' : null}"
                    class="inline-block hover:text-zinc-900 dark:hover:text-[#f2f0e8] transition-colors"
-                   th:attr="aria-label=${social.title}">
+                   th:attr="title=${socialTitle ?: resolvedHref},aria-label=${socialTitle ?: resolvedHref}">
                   <i th:class="${social.icon}"></i>
                 </a>
               </li>
