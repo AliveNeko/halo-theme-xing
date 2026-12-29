@@ -1,0 +1,14 @@
+<ul th:fragment="next (categories)" class="space-y-2">
+  <li th:each="category : ${categories}"
+      th:class="${#strings.isEmpty(category.parentName)} ? '' : 'ml-6 mt-2'">
+    <i class="ri-corner-down-right-line text-zinc-400 dark:text-[#a8a496]" th:if="${not #strings.isEmpty(category.parentName)}"></i>
+    <a th:href="@{${category.status.permalink}}"
+       class="text-base text-sky-600 dark:text-[#78dce8] hover:underline">
+      <span th:text="${category.spec.displayName}">分类名称</span>
+      <span th:text="|(${category.postCount ?: 0})|"></span>
+    </a>
+    <ul th:if="${not #lists.isEmpty(category.children)}">
+      <th:block th:replace="~{modules/category-tree :: next (categories=${category.children})}"></th:block>
+    </ul>
+  </li>
+</ul>

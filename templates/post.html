@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(title = ${post.spec.title} + ' - ' + ${site.title}, content = ~{::content}, head = ~{::head})}">
+
+<th:block th:fragment="head">
+  <title th:text="|${post.spec.title} - ${site.title}|"></title>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="post-content"
+       th:with="postTimeSet=${theme.config.layout?.post_time_set ?: 'iso'},
+                copyrightEnabled=${(theme.config.post_settings?.post_copyright_enabled ?: 'open') == 'open'},
+                siteUrlClean=${not #strings.isEmpty(site.url) and #strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : (site.url ?: '')},
+                postFullUrl=${siteUrlClean + (post.status.permalink ?: '')}">
+    <article>
+      <h1 class="post-title" th:text="${post.spec.title}"></h1>
+      <div class="meta text-sm my-3 text-zinc-500 dark:text-[#a8a496]">
+        <span>
+          <th:block th:if="${post.spec.publishTime != null}">
+            <span th:if="${postTimeSet == 'open'}"
+                  th:data-date="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}" class="ex-time"></span>
+            <span th:if="${postTimeSet == 'off'}"
+                  th:text="${#temporals.format(post.spec.publishTime, 'MMMM dd, yyyy')}"></span>
+            <span th:unless="${postTimeSet == 'open' or postTimeSet == 'off'}"
+                  th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"></span>
+            /
+          </th:block>
+          <span th:text="${post.owner?.displayName ?: ''}"></span> /
+          <span th:text="|${post.stats?.visit ?: 0}阅读|"></span> /
+          <span th:text="|${post.stats?.comment ?: 0}评论|"></span>
+        </span>
+        <span th:if="${not #lists.isEmpty(post.categories)}"> / 分类:
+          <a class="hover:underline text-black dark:text-[#f2f0e8]"
+             th:each="category : ${post.categories}"
+             th:href="@{${category.status.permalink}}"
+             th:title="${category.spec.displayName}"
+             th:text="${category.spec.displayName}"></a>
+        </span>
+      </div>
+      <div class="post-content-box">
+        <div class="halo-content post-body" th:utext="${post.content?.content}"></div>
+        <div th:if="${not #lists.isEmpty(post.tags)}" class="mt-6 flex flex-wrap gap-2">
+          <a th:each="tag : ${post.tags}"
+             th:href="@{${tag.status.permalink}}"
+             th:title="${tag.spec.displayName}"
+             th:text="|#${tag.spec.displayName}(${tag.postCount ?: 0})|"
+             class="text-sm !text-sky-600 bg-sky-100 rounded-sm px-2 py-0.5 hover:underline dark:bg-[#78dce8]/12 dark:!text-[#78dce8]"></a>
+        </div>
+      </div>
+      <aside id="post-toc-aside" class="post-toc-aside" aria-label="文章目录">
+        <div class="post-toc-header">
+          <span class="post-toc-title">
+            <i class="ri-list-check-2"></i>
+            <span>目录</span>
+          </span>
+          <button type="button" id="post-toc-close" class="post-toc-close" aria-label="关闭文章目录">
+            <i class="ri-close-line"></i>
+          </button>
+        </div>
+        <nav class="toc js-toc"></nav>
+      </aside>
+      <div id="post-toc-backdrop" class="post-toc-backdrop" aria-hidden="true"></div>
+      <button type="button" id="post-toc-fab" class="post-toc-fab is-empty"
+              aria-label="打开文章目录" aria-controls="post-toc-aside" aria-expanded="false" title="文章目录">
+        <i class="ri-list-check-2"></i>
+      </button>
+      <div th:if="${copyrightEnabled}"
+           class="post-copyright text-[0.9375rem] leading-7 my-6 p-4 bg-zinc-100/90 dark:bg-[#403e39]/85 border-l-4 border-solid border-emerald-500 dark:border-[#a9dc76] rounded-r">
+        <p>文章作者：<span th:text="${post.owner?.displayName ?: site.title}"></span></p>
+        <p>文章链接：<a class="text-sky-500 dark:!text-[#78dce8] break-all" th:href="@{${post.status.permalink}}" th:text="${postFullUrl}"></a></p>
+        <p>版权声明：本博客所有文章除特别声明外，均采用<a class="text-sky-500 dark:!text-[#78dce8]" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0 许可协议</a>，转载请注明出处！</p>
+      </div>
+      <ul class="post-pagination flex justify-between text-sm"
+          th:with="postCursor = ${postFinder.cursor(post.metadata.name)}">
+        <li class="!list-none !m-0 bg-zinc-800 text-gray-100 rounded-sm !py-1.5 !px-3 transition duration-200 ease-in-out hover:bg-zinc-700 hover:text-gray-50 dark:bg-[#494740] dark:hover:bg-[#59564e] dark:text-[#f2f0e8]"
+            th:if="${postCursor != null and postCursor.hasPrevious()}">
+          <a th:href="@{${postCursor.previous.status.permalink}}" th:title="${postCursor.previous.spec.title}"><span>上一篇</span></a>
+        </li>
+        <li class="!list-none !m-0 bg-zinc-800 text-gray-100 rounded-sm !py-1.5 !px-3 transition duration-200 ease-in-out hover:bg-zinc-700 hover:text-gray-50 dark:bg-[#494740] dark:hover:bg-[#59564e] dark:text-[#f2f0e8]"
+            th:if="${postCursor != null and postCursor.hasNext()}">
+          <a th:href="@{${postCursor.next.status.permalink}}" th:title="${postCursor.next.spec.title}"><span>下一篇</span></a>
+        </li>
+      </ul>
+      <th:block th:replace="~{modules/comment :: comment(name=${post.metadata.name}, kind='Post', group='content.halo.run')}"></th:block>
+    </article>
+  </div>
+</th:block>
+
+</html>

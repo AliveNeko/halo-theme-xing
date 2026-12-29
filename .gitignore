@@ -1,0 +1,25 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+*.zip
+.vite/
+pnpm-debug.log*
+npm-debug.log*
+yarn-error.log*
+
+# Environment & Local Secrets
+.env
+.env.*
+*.local
+*.token
+AGENTS.local.md
+secrets/
+
+# Editor & OS Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak

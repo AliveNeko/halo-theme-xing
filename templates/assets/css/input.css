@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "@halo-dev/content-css/content.css";
+@custom-variant dark (&:where(.dark, .dark *));
+.footercolor{
+    @apply dark:!text-gray-300;
+}
+.navh{
+    @apply flex justify-between items-center w-full;
+}
+.navli{
+    @apply items-center justify-center;
+}

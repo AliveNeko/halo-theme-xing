@@ -1,0 +1,39 @@
+<footer class="footer text-right text-zinc-500 dark:text-[#a8a496] text-[0.8125rem] mt-6 pt-5 dark:!border-[#525049]/70 border-solid border-t border-gray-200"
+        th:with="footerCfg=${theme.config.footer_card},
+                 copyrightName=${not #strings.isEmpty(footerCfg?.footer_copyright_name) ? footerCfg.footer_copyright_name : site.title},
+                 copyrightUrl=${not #strings.isEmpty(footerCfg?.footer_copyright_url) ? footerCfg.footer_copyright_url : site.url},
+                 isCustomCopyrightUrl=${not #strings.isEmpty(footerCfg?.footer_copyright_url)}">
+  <nav class="flex flex-col gap-1">
+    <p>
+      &copy;
+      <span th:if="${not #strings.isEmpty(footerCfg?.footer_time)}" th:text="|${footerCfg.footer_time} - |"></span>
+      <span id="currentYear"></span>
+      <a th:if="${not #strings.isEmpty(copyrightName) and not #strings.isEmpty(copyrightUrl)}"
+         class="footercolor"
+         th:href="${copyrightUrl}"
+         th:target="${isCustomCopyrightUrl ? '_blank' : null}"
+         th:rel="${isCustomCopyrightUrl ? 'noopener noreferrer' : null}"
+         th:text="${copyrightName}"></a>
+      <span th:if="${not #strings.isEmpty(copyrightName) and #strings.isEmpty(copyrightUrl)}"
+            th:text="${copyrightName}"></span>
+    </p>
+    <p>
+      Powered by <a class="footercolor" href="https://www.halo.run/" target="_blank" rel="noopener noreferrer">Halo</a>
+      &middot;
+      Theme <a class="footercolor" href="https://github.com/AliveNeko/halo-theme-xing" target="_blank" rel="noopener noreferrer">Xing</a>
+    </p>
+    <p th:if="${not #strings.isEmpty(footerCfg?.footer_icp)}">
+      <a class="footercolor" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" th:text="${footerCfg.footer_icp}"></a>
+    </p>
+    <p th:if="${not #strings.isEmpty(footerCfg?.footer_ga)}">
+      <a class="footercolor flex items-center justify-end gap-1"
+         href="https://beian.mps.gov.cn/#/query/webSearch"
+         target="_blank"
+         rel="noopener noreferrer">
+        <img class="h-3 w-3" th:src="@{/assets/images/beian.png}" alt="公安备案" />
+        <span th:text="${footerCfg.footer_ga}"></span>
+      </a>
+    </p>
+  </nav>
+  <halo:footer />
+</footer>

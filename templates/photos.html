@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(title = (${title ?: '相册'}) + ' - ' + ${site.title}, content = ~{::content}, head = ~{::head})}">
+
+<th:block th:fragment="head">
+  <title th:text="|${title ?: '相册'} - ${site.title}|"></title>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="photos-content"
+       th:with="loadingImg=${#strings.isEmpty(theme.config.layout?.web_loading_img) ? #theme.assets('/images/loading.gif') : theme.config.layout.web_loading_img}">
+    <div class="photo-groups-nav" th:if="${not #lists.isEmpty(groups)}">
+      <a th:href="@{${photoUrl.list()}}" class="photo-group-tag" data-group="">全部</a>
+      <a th:each="g : ${groups}"
+         th:href="@{${photoUrl.list(g.metadata.name)}}"
+         class="photo-group-tag"
+         th:data-group="${g.metadata.name}"
+         th:text="|${g.spec.displayName}(${g.status?.photoCount ?: 0})|"></a>
+    </div>
+
+    <div class="photo-grid" th:if="${photos != null and not #lists.isEmpty(photos.items)}">
+      <div class="photo-grid-item" th:each="photo : ${photos.items}">
+        <img class="lazyload photo-thumb"
+             th:src="${loadingImg}"
+             srcset=""
+             th:data-srcset="|${thumbnail.gen(photo.spec.url, 's')} 400w, ${thumbnail.gen(photo.spec.url, 'm')} 800w, ${thumbnail.gen(photo.spec.url, 'l')} 1200w|"
+             sizes="(max-width: 600px) 50vw, (max-width: 1200px) 33vw, 25vw"
+             th:alt="${photo.spec.displayName}"
+             th:data-src="${photo.spec.url}"
+             th:data-lazy-src="${photo.spec.url}"
+             th:data-fancybox-caption="${photo.spec.displayName}" />
+      </div>
+    </div>
+
+    <div class="photo-empty" th:if="${photos == null or #lists.isEmpty(photos.items)}">
+      <p>暂无图片</p>
+    </div>
+
+    <div class="photo-pagination" th:if="${photos != null and (photos.hasPrevious() or photos.hasNext())}">
+      <a th:if="${photos.hasPrevious()}" th:href="@{${photos.prevUrl}}" class="photo-page-btn photo-page-prev">
+        <i class="ri-arrow-left-s-line"></i> 上一页
+      </a>
+      <span class="photo-page-info">
+        <span th:text="${photos.page}"></span> / <span th:text="${photos.totalPages}"></span>
+      </span>
+      <a th:if="${photos.hasNext()}" th:href="@{${photos.nextUrl}}" class="photo-page-btn photo-page-next">
+        下一页 <i class="ri-arrow-right-s-line"></i>
+      </a>
+    </div>
+  </div>
+</th:block>
+
+</html>

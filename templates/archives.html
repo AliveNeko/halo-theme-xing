@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(title = '归档 - ' + ${site.title}, content = ~{::content}, head = ~{::head})}">
+
+<th:block th:fragment="head">
+  <title th:text="|归档 - ${site.title}|"></title>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="archives-content">
+    <article>
+      <h2 class="item-a">归档：</h2>
+      <p class="my-5 text-base text-zinc-600 dark:text-[#c7c3b6]" th:text="|共有 ${archives.total ?: 0} 篇文章|"></p>
+      <th:block th:if="${not #lists.isEmpty(archives.items)}">
+        <th:block th:each="archive, archiveStat : ${archives.items}">
+          <h2 class="post-card" th:attr="style=|--delay:${archiveStat.index * 0.15}s;|" th:text="${archive.year}"></h2>
+          <div class="list-none mb-6">
+            <th:block th:each="month, monthStat : ${archive.months}">
+              <h3 class="post-card my-4"
+                  th:attr="style=|--delay:${(archiveStat.index * 0.15) + (monthStat.index * 0.05) + 0.05}s;|"
+                  th:text="|${month.month}月|"></h3>
+              <ul class="list-none space-y-2.5">
+                <li th:each="post, postStat : ${month.posts}" class="post-card flex items-baseline"
+                    th:attr="style=|--delay:${(archiveStat.index * 0.15) + (monthStat.index * 0.05) + (postStat.index * 0.05) + 0.1}s;|">
+                  <span class="archives-li shrink-0" th:if="${post.spec.publishTime != null}" th:text="|${month.month}-${#temporals.format(post.spec.publishTime, 'dd')}|"></span>
+                  <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}" class="text-base hover:underline"></a>
+                </li>
+              </ul>
+            </th:block>
+          </div>
+        </th:block>
+      </th:block>
+      <p th:if="${#lists.isEmpty(archives.items)}" class="text-base text-zinc-500 dark:text-[#a8a496] py-6">暂无归档文章</p>
+    </article>
+    <ul th:if="${archives.hasPrevious() or archives.hasNext()}" class="flex justify-between pt-3 text-base">
+      <li th:if="${archives.hasNext()}"><a th:href="@{${archives.nextUrl}}"><span>下一页</span></a></li>
+      <li th:if="${archives.hasPrevious()}"><a th:href="@{${archives.prevUrl}}"><span>上一页</span></a></li>
+    </ul>
+  </div>
+</th:block>
+
+</html>

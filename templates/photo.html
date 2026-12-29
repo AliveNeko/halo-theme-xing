@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(title = (${title ?: photo?.spec?.displayName ?: '照片详情'}) + ' - ' + ${site.title}, content = ~{::content}, head = ~{::head})}">
+
+<th:block th:fragment="head">
+  <title th:text="|${title ?: photo?.spec?.displayName ?: '照片详情'} - ${site.title}|"></title>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="photo-detail-content">
+    <a th:if="${not #strings.isEmpty(backUrl)}" th:href="@{${backUrl}}" class="photo-back-link">
+      <i class="ri-arrow-left-line"></i> 返回相册
+    </a>
+
+    <div class="photo-detail-image">
+      <img th:src="${photo.spec.url}"
+           th:alt="${photo.spec.displayName}"
+           data-fancybox="gallery"
+           th:data-lazy-src="${photo.spec.url}"
+           th:data-fancybox-caption="${photo.spec.displayName}" />
+    </div>
+
+    <div class="photo-detail-info">
+      <h1 class="photo-detail-title" th:text="${photo.spec.displayName}"></h1>
+      <p class="photo-detail-desc" th:if="${not #strings.isEmpty(photo.spec.description)}" th:text="${photo.spec.description}"></p>
+
+      <div class="photo-detail-tags" th:if="${not #lists.isEmpty(photo.spec.tags)}">
+        <span class="photo-tag" th:each="tag : ${photo.spec.tags}" th:text="|#${tag}|"></span>
+      </div>
+
+      <div class="photo-exif" th:if="${photo.exif != null}">
+        <h3 class="photo-exif-title">
+          <i class="ri-camera-lens-line"></i> 拍摄信息
+        </h3>
+        <div class="photo-exif-grid">
+          <div class="exif-item" th:if="${not #strings.isEmpty(photo.exif.make)}">
+            <span class="exif-label">品牌</span>
+            <span class="exif-value" th:text="${photo.exif.make}"></span>
+          </div>
+          <div class="exif-item" th:if="${not #strings.isEmpty(photo.exif.model)}">
+            <span class="exif-label">型号</span>
+            <span class="exif-value" th:text="${photo.exif.model}"></span>
+          </div>
+          <div class="exif-item" th:if="${not #strings.isEmpty(photo.exif.lensModel)}">
+            <span class="exif-label">镜头</span>
+            <span class="exif-value" th:text="${photo.exif.lensModel}"></span>
+          </div>
+          <div class="exif-item" th:if="${photo.exif.fNumber != null}">
+            <span class="exif-label">光圈</span>
+            <span class="exif-value" th:text="|f/${photo.exif.fNumber}|"></span>
+          </div>
+          <div class="exif-item" th:if="${not #strings.isEmpty(photo.exif.exposureTime)}">
+            <span class="exif-label">快门</span>
+            <span class="exif-value" th:text="${photo.exif.exposureTime}"></span>
+          </div>
+          <div class="exif-item" th:if="${photo.exif.iso != null}">
+            <span class="exif-label">ISO</span>
+            <span class="exif-value" th:text="${photo.exif.iso}"></span>
+          </div>
+          <div class="exif-item" th:if="${photo.exif.focalLength != null}">
+            <span class="exif-label">焦距</span>
+            <span class="exif-value" th:text="|${photo.exif.focalLength}mm|"></span>
+          </div>
+          <div class="exif-item" th:if="${not #strings.isEmpty(photo.exif.software)}">
+            <span class="exif-label">软件</span>
+            <span class="exif-value" th:text="${photo.exif.software}"></span>
+          </div>
+          <div class="exif-item" th:if="${photo.exif.dateTimeOriginal != null}">
+            <span class="exif-label">拍摄时间</span>
+            <span class="exif-value" th:text="${#temporals.format(photo.exif.dateTimeOriginal, 'yyyy-MM-dd HH:mm:ss')}"></span>
+          </div>
+          <div class="exif-item" th:if="${photo.exif.imageWidth != null and photo.exif.imageHeight != null}">
+            <span class="exif-label">尺寸</span>
+            <span class="exif-value" th:text="|${photo.exif.imageWidth} × ${photo.exif.imageHeight}|"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="photo-detail-position" th:if="${total != null and total > 0}">
+        <span th:text="${position}"></span> / <span th:text="${total}"></span>
+      </div>
+    </div>
+
+    <nav class="photo-detail-nav">
+      <a th:if="${prev != null}" th:href="@{${photoUrl.detail(prev)}}" class="photo-nav-btn photo-nav-prev">
+        <i class="ri-arrow-left-s-line"></i>
+        <span>上一张</span>
+      </a>
+      <span th:if="${prev == null}" class="photo-nav-btn photo-nav-disabled">
+        <i class="ri-arrow-left-s-line"></i>
+        <span>上一张</span>
+      </span>
+      <a th:if="${next != null}" th:href="@{${photoUrl.detail(next)}}" class="photo-nav-btn photo-nav-next">
+        <span>下一张</span>
+        <i class="ri-arrow-right-s-line"></i>
+      </a>
+      <span th:if="${next == null}" class="photo-nav-btn photo-nav-disabled">
+        <span>下一张</span>
+        <i class="ri-arrow-right-s-line"></i>
+      </span>
+    </nav>
+
+    <div class="photo-neighbors" th:if="${not #lists.isEmpty(neighbors)}">
+      <a th:each="neighbor : ${neighbors}"
+         th:href="@{${photoUrl.detail(neighbor)}}"
+         th:class="${neighbor.metadata.name == photo.metadata.name ? 'photo-neighbor-item active' : 'photo-neighbor-item'}">
+        <img th:src="${thumbnail.gen(neighbor.spec.url, 's')}" th:alt="${neighbor.spec.displayName}" />
+      </a>
+    </div>
+
+    <div class="photo-detail-comment" th:if="${haloCommentEnabled}">
+      <halo:comment group="core.halo.run" kind="Photo" th:attr="name=${photo.metadata.name}" />
+    </div>
+  </div>
+</th:block>
+
+</html>

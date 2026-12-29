@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(title = '分类 - ' + ${site.title}, content = ~{::content}, head = ~{::head})}">
+
+<th:block th:fragment="head">
+  <title th:text="|分类 - ${site.title}|"></title>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="cate-content">
+    <article>
+      <h2 class="item-a">分类：</h2>
+      <div class="my-5">
+        <ul th:if="${not #lists.isEmpty(categories)}" th:replace="~{modules/category-tree :: next(categories=${categories})}"></ul>
+        <p th:if="${#lists.isEmpty(categories)}" class="text-base text-zinc-500 dark:text-[#a8a496] py-6">暂无分类</p>
+      </div>
+    </article>
+  </div>
+</th:block>
+
+</html>

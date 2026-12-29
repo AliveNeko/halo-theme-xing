@@ -1,0 +1,152 @@
+<header xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+        th:with="infoImg=${theme.config.info_card?.web_info_img},
+                 infoText=${theme.config.info_card?.web_info_text},
+                 lightLogo=${site.logo},
+                 darkLogo=${site.darkLogo ?: site.logo},
+                 hasSiteTitle=${not #strings.isEmpty(site.title)},
+                 hasInfoText=${not #strings.isEmpty(infoText)},
+                 hasAvatar=${not #strings.isEmpty(infoImg) or not #strings.isEmpty(lightLogo)},
+                 hasSocials=${not #lists.isEmpty(theme.config.info_card?.socials)},
+                 hasFeed=${pluginFinder.available('PluginFeed')},
+                 logoAlt=${hasInfoText ? infoText : site.title}">
+  <div>
+    <div th:if="${hasSiteTitle or hasInfoText or hasAvatar or hasSocials or hasFeed}"
+         th:class="${hasSiteTitle or hasInfoText} ? 'flex justify-between items-end gap-4 my-4' : 'flex justify-end items-end my-2'">
+      <div th:if="${hasSiteTitle or hasInfoText}" class="flex flex-col gap-1.5 min-w-0">
+        <div th:if="${hasSiteTitle}" class="text-[1.75rem] sm:text-[2rem] leading-tight font-bold tracking-tight text-zinc-900 dark:text-[#f2f0e8]">
+          <a th:href="@{/}" th:text="${site.title}" class="hover:opacity-80 transition-opacity"></a>
+        </div>
+        <p th:if="${hasInfoText}" class="text-[0.95rem] sm:text-base text-zinc-500 dark:text-[#b5b1a4] leading-relaxed" th:text="${infoText}"></p>
+      </div>
+      <div th:if="${hasAvatar or hasSocials or hasFeed}" class="flex items-end gap-3.5 shrink-0">
+        <nav aria-label="社交链接" th:if="${hasSocials or hasFeed}" class="pb-0.5">
+          <ul class="flex flex-row-reverse items-center gap-3 text-lg leading-none text-zinc-600 dark:text-[#c7c3b6]">
+            <li th:if="${hasFeed}" class="inline-block">
+              <a th:href="@{/rss.xml}" title="RSS" aria-label="RSS" target="_blank" rel="noopener noreferrer"
+                 class="hover:text-zinc-900 dark:hover:text-[#f2f0e8] transition-colors">
+                <i class="ri-rss-fill"></i>
+              </a>
+            </li>
+            <th:block th:if="${hasSocials}">
+              <li th:each="social : ${theme.config.info_card.socials}"
+                  th:if="${(social?.enabled == true or social?.enabled == 'true') and not #strings.isEmpty(social?.url)}">
+                <a th:href="${social.url}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="inline-block hover:text-zinc-900 dark:hover:text-[#f2f0e8] transition-colors"
+                   th:attr="aria-label=${social.title}">
+                  <i th:class="${social.icon}"></i>
+                </a>
+              </li>
+            </th:block>
+          </ul>
+        </nav>
+        <th:block th:if="${hasAvatar}">
+          <img class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-lg object-cover"
+               th:if="${not #strings.isEmpty(infoImg)}"
+               th:src="${infoImg}"
+               width="74" height="74"
+               th:alt="${logoAlt}" />
+          <th:block th:if="${#strings.isEmpty(infoImg) and not #strings.isEmpty(lightLogo)}">
+            <img th:if="${#strings.isEmpty(darkLogo) or darkLogo == lightLogo}"
+                 class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-lg object-cover"
+                 th:src="${lightLogo}"
+                 width="74" height="74"
+                 th:alt="${logoAlt}" />
+            <th:block th:if="${not #strings.isEmpty(darkLogo) and darkLogo != lightLogo}">
+              <img class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-lg object-cover dark:hidden"
+                   th:src="${lightLogo}"
+                   width="74" height="74"
+                   th:alt="${logoAlt}" />
+              <img class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-lg object-cover hidden dark:block"
+                   th:src="${darkLogo}"
+                   width="74" height="74"
+                   th:alt="${logoAlt}" />
+            </th:block>
+          </th:block>
+        </th:block>
+      </div>
+    </div>
+    <hr class="border-solid border-gray-200 dark:!border-[#525049]/70" />
+    <nav class="w-full flex my-4" aria-label="主导航" th:with="menu = ${menuFinder.getPrimary()}">
+      <div class="navh">
+        <button type="button" class="menu-btn text-xl" id="menu-btn" aria-label="打开菜单">
+          <i class="ri-menu-line"></i>
+        </button>
+        <div class="menu-backdrop" id="menu-backdrop"></div>
+        <ul class="flex gap-4 items-center flex-gap-adjust main-menu text-[1.0625rem]" id="main-menu">
+          <li class="close-btn">
+            <button type="button" id="close-menu" aria-label="关闭菜单"><i class="ri-close-line"></i></button>
+          </li>
+          <th:block th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}">
+            <li th:each="menuItem : ${menu.menuItems}" class="navli dropdown">
+              <a th:href="@{${menuItem.status.href}}"
+                 th:text="${menuItem.status.displayName}"
+                 th:target="${menuItem.spec.target?.value}"
+                 class="hover:text-zinc-950 dark:hover:text-[#ffd866] transition-colors"></a>
+              <ul class="dropdown-content" th:if="${not #lists.isEmpty(menuItem.children)}">
+                <li th:each="child : ${menuItem.children}" class="items-center justify-center">
+                  <a th:href="@{${child.status.href}}"
+                     th:text="${child.status.displayName}"
+                     th:target="${child.spec.target?.value}"></a>
+                </li>
+              </ul>
+            </li>
+          </th:block>
+        </ul>
+        <ul class="flex items-center gap-4 other-icons text-lg">
+          <li class="relative flex items-center" id="theme-switcher">
+            <button type="button" id="toggle-dark-mode"
+                    title="明暗模式：跟随系统"
+                    aria-label="切换明暗模式"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-controls="theme-mode-menu"
+                    class="inline-flex items-center gap-0.5 cursor-pointer bg-transparent border-0 p-0 text-zinc-600 hover:text-zinc-900 dark:text-[#d8d5c9] dark:hover:text-[#ffd866] transition-colors">
+              <i id="theme-mode-icon" class="ri-contrast-line"></i>
+              <i class="ri-arrow-down-s-line text-xs opacity-70 theme-mode-chevron"></i>
+            </button>
+            <div id="theme-mode-menu" class="theme-mode-menu" role="menu" aria-label="明暗模式选择">
+              <button type="button" role="menuitemradio" aria-checked="true" data-theme-option="system" class="theme-mode-option is-active">
+                <i class="ri-contrast-line"></i>
+                <span>跟随系统</span>
+                <i class="ri-check-line theme-mode-check"></i>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="light" class="theme-mode-option">
+                <i class="ri-sun-line"></i>
+                <span>浅色模式</span>
+                <i class="ri-check-line theme-mode-check"></i>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="dark" class="theme-mode-option">
+                <i class="ri-moon-line"></i>
+                <span>深色模式</span>
+                <i class="ri-check-line theme-mode-check"></i>
+              </button>
+            </div>
+          </li>
+          <li class="flex items-center" th:if="${pluginFinder.available('PluginSearchWidget')}">
+            <button type="button" id="nav-search-btn"
+                    onclick="window.__xingOpenSearch ? window.__xingOpenSearch() : (window.SearchWidget && SearchWidget.open())"
+                    title="搜索 (按 / 呼出)" aria-label="搜索"
+                    class="cursor-pointer bg-transparent border-0 p-0 text-zinc-600 hover:text-zinc-900 dark:text-[#d8d5c9] dark:hover:text-[#f2f0e8] transition-colors">
+              <i class="ri-search-line"></i>
+            </button>
+          </li>
+          <li class="flex items-center" sec:authorize="isAnonymous()">
+            <a th:href="@{/console}" title="登录管理后台" aria-label="登录管理后台"
+               class="inline-flex items-center text-zinc-500 hover:text-zinc-900 dark:text-[#b5b1a4] dark:hover:text-[#f2f0e8] transition-colors">
+              <i class="ri-login-box-line"></i>
+            </a>
+          </li>
+          <li class="flex items-center" sec:authorize="isAuthenticated()">
+            <a th:href="@{/console}" title="进入管理后台" aria-label="进入管理后台"
+               class="inline-flex items-center text-emerald-600 hover:text-emerald-700 dark:text-[#a9dc76] dark:hover:text-[#c1eb96] transition-colors">
+              <i class="ri-dashboard-line"></i>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div id="config-status" style="display:none;" th:data-post-time-set="${theme.config.layout?.post_time_set ?: 'iso'}"></div>
+</header>

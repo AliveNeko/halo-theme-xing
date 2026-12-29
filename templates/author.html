@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(title = '作者归档：' + ${author.spec.displayName} + ' - ' + ${site.title}, content = ~{::content}, head = ~{::head})}">
+
+<th:block th:fragment="head">
+  <title th:text="|作者归档：${author.spec.displayName} - ${site.title}|"></title>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="cate-content">
+    <article>
+      <h2 class="item-a" th:text="|作者归档：${author.spec.displayName}|"></h2>
+      <ul th:if="${not #lists.isEmpty(posts.items)}" class="my-5 space-y-2.5">
+        <li th:each="post : ${posts.items}" class="!list-none !m-0 flex items-baseline">
+          <span class="archives-li shrink-0" th:if="${post.spec.publishTime != null}" th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"></span>
+          <a class="text-base hover:underline" th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a>
+        </li>
+      </ul>
+      <p th:if="${#lists.isEmpty(posts.items)}" class="text-base text-zinc-500 dark:text-[#a8a496] py-6">暂无文章</p>
+      <ul class="flex justify-between pt-3 text-base" th:if="${posts.hasPrevious() or posts.hasNext()}">
+        <li th:if="${posts.hasPrevious()}"><a th:href="@{${posts.prevUrl}}"><span>上一页</span></a></li>
+        <li th:if="${posts.hasNext()}"><a th:href="@{${posts.nextUrl}}"><span>下一页</span></a></li>
+      </ul>
+    </article>
+  </div>
+</th:block>
+
+</html>

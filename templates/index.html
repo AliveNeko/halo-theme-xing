@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(title = ${site.title}, content = ~{::content}, head = ~{::head})}">
+<th:block th:fragment="head">
+  <title th:text="${site.title}"></title>
+</th:block>
+<th:block th:fragment="content">
+  <div th:with="loadingImg=${#strings.isEmpty(theme.config.layout?.web_loading_img) ? #theme.assets('/images/loading.gif') : theme.config.layout.web_loading_img},
+                postCoverSet=${theme.config.layout?.post_cover_set ?: 'off'},
+                postTimeSet=${theme.config.layout?.post_time_set ?: 'iso'}">
+    <h2 class="mb-6 !text-base text-zinc-500 !font-bold dark:text-[#c7c3b6] flex items-center gap-1.5">随笔<i class="ri-quill-pen-line"></i></h2>
+    <th:block th:if="${not #lists.isEmpty(posts.items)}">
+      <div th:each="post, iterStat : ${posts.items}" class="flex gap-3 items-start post-card"
+           th:attr="style=|--delay:${iterStat.index * 0.05}s;|">
+        <div th:if="${postCoverSet == 'open' and not #strings.isEmpty(post.spec.cover)}"
+             class="overflow-hidden size-14 rounded-sm shrink-0">
+          <img class="lazyload w-full h-full object-cover" style="border-radius: inherit;"
+               th:src="${loadingImg}"
+               th:srcset="${loadingImg}"
+               th:data-srcset="|${thumbnail.gen(post.spec.cover, 's')} 400w|"
+               sizes="(max-width: 1600px) 100vw, 1600px"
+               th:alt="${post.spec.title}" />
+        </div>
+        <div class="flex grow flex-col justify-between mb-7">
+          <a th:href="@{${post.status.permalink}}" class="text-[1.1875rem] sm:text-[1.3125rem] leading-snug font-medium text-zinc-800 dark:text-[#f2f0e8] hover:underline">
+            <span th:if="${post.spec.pinned}" class="text-red-500 dark:text-[#ff6188] mr-1">[置顶]</span>
+            <span th:text="${post.spec.title}"></span>
+          </a>
+          <th:block th:if="${post.spec.publishTime != null}">
+            <div th:if="${postTimeSet == 'open'}"
+                 th:data-date="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"
+                 class="time text-sm text-zinc-500 dark:text-[#a8a496] mt-1.5"></div>
+            <div th:if="${postTimeSet == 'off'}"
+                 th:text="${#temporals.format(post.spec.publishTime, 'MMMM dd, yyyy')}"
+                 class="text-sm text-zinc-500 dark:text-[#a8a496] mt-1.5"></div>
+            <div th:unless="${postTimeSet == 'open' or postTimeSet == 'off'}"
+                 th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"
+                 class="text-sm text-zinc-500 dark:text-[#a8a496] mt-1.5"></div>
+          </th:block>
+        </div>
+      </div>
+    </th:block>
+    <p th:if="${#lists.isEmpty(posts.items)}" class="text-base text-zinc-500 dark:text-[#a8a496] py-6">暂无文章</p>
+    <ul th:if="${posts.hasPrevious() or posts.hasNext()}" class="flex justify-between pt-3 text-base">
+      <li th:if="${posts.hasNext()}"><a th:href="@{${posts.nextUrl}}"><span>下一页</span></a></li>
+      <li th:if="${posts.hasPrevious()}"><a th:href="@{${posts.prevUrl}}"><span>上一页</span></a></li>
+    </ul>
+  </div>
+</th:block>
+</html>

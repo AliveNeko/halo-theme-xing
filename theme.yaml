@@ -1,0 +1,27 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: theme-xing
+spec:
+  customTemplates:
+    page:
+      - name: 我的设备
+        description: 用于展示个人设备
+        screenshot:
+        file: equipment.html
+  displayName: Xing
+  author:
+    name: AliveNeko
+    website: https://vae.li
+  description: 面向 Halo 2.28+ 的简约书卷风博客主题
+  logo: ""
+  homepage: https://github.com/AliveNeko/halo-theme-xing
+  repo: https://github.com/AliveNeko/halo-theme-xing.git
+  issues: https://github.com/AliveNeko/halo-theme-xing/issues
+  settingName: "theme-xing-setting"
+  configMapName: "theme-xing-configMap"
+  version: 0.1.0
+  requires: ">=2.28.0"
+  license:
+    - name: "AGPL-3.0"
+      url: "https://github.com/AliveNeko/halo-theme-xing/blob/main/LICENSE"

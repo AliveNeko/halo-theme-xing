@@ -1,0 +1,382 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: theme-xing-setting
+spec:
+  forms:
+    # 基础样式设置
+    - group: layout
+      label: 基础样式设置
+      formSchema:
+        # 网站背景选择
+        - $formkit: select
+          name: header_background_type
+          id: header_background_type
+          key: header_background_type
+          label: 网站背景
+          value: style1
+          options:
+            - label: 细微颗粒纹理（默认）
+              value: style1
+            - label: 素雅褶皱纸纹
+              value: paper
+            - label: 纯色
+              value: manual
+            - label: 图片
+              value: image
+
+        # 设置纯色背景颜色
+        - $formkit: color
+          if: "$get(header_background_type).value === 'manual'"
+          name: header_background
+          id: header_background
+          key: header_background
+          label: 设置背景颜色
+          value: "#f3f4f6"
+
+        # 设置图片背景
+        - $formkit: attachment
+          if: "$get(header_background_type).value === 'image'"
+          name: header_background_image
+          id: header_background_image
+          key: header_background_image
+          label: 网站背景图片
+
+        # 设置细微颗粒纹理背景颜色
+        - $formkit: color
+          if: "$get(header_background_type).value === 'style1'"
+          name: header_background_style1
+          id: header_background_style1
+          key: header_background_style1
+          label: 细微颗粒纹理背景颜色
+          value: "#ffffff"
+
+        # 图片懒加载占位符设置
+        - $formkit: attachment
+          name: web_loading_img
+          id: web_loading_img
+          key: web_loading_img
+          label: 图片懒加载占位符
+          help: 留空则使用主题内置默认占位图
+          value: ""
+
+        # 首页文章缩略图设置
+        - $formkit: select
+          name: post_cover_set
+          id: post_cover_set
+          key: post_cover_set
+          label: 首页文章缩略图设置
+          value: "off"
+          options:
+            - label: 关闭
+              value: "off"
+            - label: 开启
+              value: "open"
+
+        # 文章发布时间格式设置
+        - $formkit: select
+          name: post_time_set
+          id: post_time_set
+          key: post_time_set
+          label: 文章发布日期格式
+          value: "iso"
+          options:
+            - label: 标准日期[2026-01-01]（默认）
+              value: "iso"
+            - label: 中式[九月 24, 2024]
+              value: "off"
+            - label: 英式[September 24, 2024]
+              value: "open"
+
+        # 网站字体设置
+        - $formkit: select
+          name: web_font_set
+          id: web_font_set
+          key: web_font_set
+          label: 网站字体
+          value: defaultfont
+          options:
+            - label: 自定义字体
+              value: manual
+            - label: 霞鹜文楷屏幕阅读版（默认内置）
+              value: defaultfont
+            - label: MiSans字体
+              value: MiSans
+
+        # 手动设置字体链接
+        - $formkit: text
+          if: "$get(web_font_set).value === 'manual'"
+          name: web_font
+          id: web_font
+          key: web_font
+          label: 请填入字体链接
+          value: ""
+        - $formkit: text
+          if: "$get(web_font_set).value === 'manual'"
+          name: web_font_name
+          id: web_font_name
+          key: web_font_name
+          label: 填入字体引用名，在 font-family 处填写的名称
+          value: ""
+
+        # 默认网站字体
+        - $formkit: attachment
+          if: "$get(web_font_set).value === 'defaultfont'"
+          name: web_font_default
+          id: web_font_default
+          key: web_font_default
+          label: 默认字体样式
+          help: 留空则使用内置霞鹜文楷屏幕阅读版
+          value: ""
+
+        # Mi Sans
+        - $formkit: attachment
+          if: "$get(web_font_set).value === 'MiSans'"
+          name: web_font_MiSans
+          id: web_font_MiSans
+          key: web_font_MiSans
+          label: Mi Sans VF字体
+          value: "https://cdn-font.hyperos.mi.com/font/css?family=MiSans_VF:VF:Chinese_Simplify,Latin&display=swap"
+
+        # CDN 设置
+        - $formkit: select
+          name: header_cdn
+          id: header_cdn
+          key: header_cdn
+          label: CDN设置
+          value: local
+          options:
+            - label: 本地
+              value: local
+            - label: CDN链接
+              value: cdn
+
+        # 填入CDN链接
+        - $formkit: text
+          if: "$get(header_cdn).value === 'cdn'"
+          name: header_cdn_link
+          id: header_cdn_link
+          key: header_cdn_link
+          label: 填入CDN链接
+          help: 将主题下 assets 目录上传至你的 COS、OSS 或其他 CDN 平台，并填写该目录的访问基地址（不含末尾斜杠）
+
+        # 返回顶部按钮样式
+        - $formkit: select
+          name: back_to_top_style
+          id: back_to_top_style
+          key: back_to_top_style
+          label: 返回顶部样式
+          value: touhou_random
+          options:
+            - label: 随机东方角色（默认）
+              value: touhou_random
+            - label: 东方 - 芙兰朵露
+              value: touhou_flandre
+            - label: 东方 - 雾雨魔理沙
+              value: touhou_marisa
+            - label: 东方 - 博丽灵梦
+              value: touhou_reimu
+            - label: 简洁圆形箭头
+              value: simple
+            - label: 关闭
+              value: "off"
+
+        # 默认明暗模式设置
+        - $formkit: select
+          name: color_scheme_default
+          id: color_scheme_default
+          key: color_scheme_default
+          label: 默认明暗模式
+          value: system
+          help: 访客未手动切换时使用的默认模式；可通过导航栏明暗模式下拉菜单选择「跟随系统 / 浅色 / 深色」
+          options:
+            - label: 跟随系统（默认）
+              value: system
+            - label: 浅色模式
+              value: light
+            - label: 深色模式
+              value: dark
+
+    # 信息面板设置
+    - group: info_card
+      label: 信息面板
+      formSchema:
+        - $formkit: attachment
+          name: web_info_img
+          label: 个人头像
+          placeholder: 点击右侧图标从附件库选择，或填入图片 URL（如 /upload/avatar.png）
+          help: 支持从附件库选择或填写图片链接；留空则自动使用站点设置中的 Logo（支持深色 Logo 自动切换）
+
+        - $formkit: text
+          name: web_info_text
+          label: 个人签名
+          help: 留空则不显示个性签名
+          value: ""
+
+        - $formkit: array
+          name: socials
+          label: 社交账号
+          itemFormMode: accordion
+          addLabel: 添加社交账号
+          value: []
+          max: 6
+          min: 0
+          itemLabels:
+            - type: text
+              label: $value.title
+            - type: text
+              label: $value.url
+          children:
+            - $formkit: select
+              name: enabled
+              label: 是否启用
+              value: "true"
+              options:
+                - label: 是
+                  value: "true"
+                - label: 否
+                  value: "false"
+            - $formkit: text
+              if: "$value.enabled === 'true' || $value.enabled === true"
+              name: icon
+              label: 图标名称
+              help: 请输入图标的类名，例如 ri-bilibili-fill 更多图标请移至 https://remixicon.com/ 查找
+              value: ""
+
+            - $formkit: text
+              if: "$value.enabled === 'true' || $value.enabled === true"
+              name: title
+              label: 社交平台名称
+              help: 例如 "哔哩哔哩" 或 "GitHub"
+              value: ""
+
+            - $formkit: text
+              if: "$value.enabled === 'true' || $value.enabled === true"
+              name: url
+              label: 链接地址
+              help: 请输入完整的链接地址，例如 https://bilibili.com
+              value: ""
+
+    # 文章设置
+    - group: post_settings
+      label: 文章设置
+      formSchema:
+        - $formkit: select
+          name: post_copyright_enabled
+          id: post_copyright_enabled
+          key: post_copyright_enabled
+          label: 是否启用文章版权声明
+          value: "open"
+          options:
+            - label: 是
+              value: "open"
+            - label: 否
+              value: "off"
+        - $formkit: select
+          name: post_comment_enabled
+          id: post_comment_enabled
+          key: post_comment_enabled
+          label: 是否启用文章评论关闭提示
+          value: "open"
+          options:
+            - label: 是
+              value: "open"
+            - label: 否
+              value: "off"
+        - $formkit: switch
+          name: dark_image_dimming
+          id: dark_image_dimming
+          key: dark_image_dimming
+          label: 暗色模式图片柔和压暗
+          help: 开启后，暗色模式下正文图片默认轻微降低亮度，悬停或灯箱查看时恢复原亮度
+          value: true
+
+    # 页脚设置
+    - group: footer_card
+      label: 页脚设置
+      formSchema:
+        - $formkit: text
+          name: footer_time
+          label: 建站日期
+          help: 留空则仅显示当前年份
+          value: ""
+
+        - $formkit: text
+          name: footer_icp
+          label: ICP备案号
+          value: ""
+
+        - $formkit: text
+          name: footer_ga
+          label: 公安备案号
+          value: ""
+
+        - $formkit: text
+          label: 网站版权作者信息
+          name: footer_copyright_name
+          help: 留空则默认使用站点设置中的站点标题
+          value: ""
+
+        - $formkit: text
+          name: footer_copyright_url
+          label: 网站版权作者信息链接地址
+          help: 留空则默认使用站点设置中的站点地址
+          value: ""
+
+    # 我的设备设置
+    - group: equipment_card
+      label: 我的设备
+      formSchema:
+        - $formkit: select
+          name: myitem
+          id: myitem
+          key: myitem
+          label: 个人设备信息页
+          value: item_off
+          options:
+            - label: 关闭
+              value: item_off
+            - label: 开启
+              value: item_open
+
+        # 设备具体内容
+        - $formkit: array
+          if: "$get(myitem).value === 'item_open'"
+          name: features
+          label: 具体内容
+          itemFormMode: accordion
+          addLabel: 添加设备
+          max: 100
+          min: 0
+          value: []
+          itemLabels:
+            - type: text
+              label: $value.title
+            - type: text
+              label: $value.specification
+          children:
+            - $formkit: text
+              name: title
+              label: 名称
+              value: ""
+
+            - $formkit: text
+              name: specification
+              label: 规格/配置
+              value: ""
+
+            - $formkit: text
+              name: link
+              label: 链接
+              value: ""
+
+            - $formkit: attachment
+              name: image
+              label: 图片
+              placeholder: 尺寸 257px * 160px
+              value: ""
+
+            - $formkit: text
+              name: description
+              label: 描述
+              value: ""

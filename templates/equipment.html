@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(title = ${singlePage.spec.title} + ' - ' + ${site.title}, content = ~{::content}, head = ~{::head})}">
+
+<th:block th:fragment="head">
+  <title th:text="|${singlePage.spec.title} - ${site.title}|"></title>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="item-content"
+       th:with="loadingImg=${#strings.isEmpty(theme.config.layout?.web_loading_img) ? #theme.assets('/images/loading.gif') : theme.config.layout.web_loading_img}">
+    <article>
+      <h2 class="item-a" th:text="${singlePage.spec.title}"></h2>
+      <div th:if="${theme.config.equipment_card?.myitem == 'item_open' and not #lists.isEmpty(theme.config.equipment_card?.features)}"
+           class="grid grid-cols-1 md:grid-cols-2 gap-4 py-3">
+        <div th:each="group, groupStat : ${theme.config.equipment_card.features}"
+             class="rounded-lg border border-stone-200/90 overflow-hidden bg-white min-h-[360px] flex flex-col dark:bg-[#3e3d38] dark:border-[#56534b] post-card"
+             th:attr="style=|--delay:${groupStat.index * 0.15}s;|">
+          <div class="w-full h-[200px] bg-stone-100 flex justify-center dark:bg-[#31302c] shrink-0">
+            <img th:if="${not #strings.isEmpty(group?.image)}"
+                 class="object-cover w-full h-full lazyload"
+                 th:alt="${group?.title ?: '设备图片'}"
+                 th:data-src="${group.image}"
+                 th:src="${loadingImg}"
+                 th:data-srcset="|${thumbnail.gen(group.image, 's')} 400w|"
+                 sizes="(max-width: 1600px) 100vw, 1600px" />
+          </div>
+          <div class="p-4 flex flex-col grow dark:text-[#f2f0e8]">
+            <div class="text-xl font-bold mb-2 whitespace-nowrap overflow-hidden text-ellipsis"
+                 th:text="${group?.title ?: ''}"></div>
+            <div th:if="${not #strings.isEmpty(group?.specification)}"
+                 class="text-sm text-zinc-600 mb-3 whitespace-nowrap overflow-hidden text-ellipsis dark:text-[#b5b1a4]"
+                 th:text="${group.specification}"></div>
+            <div th:if="${not #strings.isEmpty(group?.description)}"
+                 class="text-base text-zinc-600 line-clamp-3 dark:text-[#b5b1a4] mb-4"
+                 th:text="${group.description}"></div>
+            <div th:if="${not #strings.isEmpty(group?.link)}" class="mt-auto">
+              <a th:href="${group.link}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="inline-block bg-zinc-800 text-white py-1 px-3 rounded hover:bg-zinc-700 transition-colors duration-200 dark:bg-[#494740] dark:hover:bg-[#59564e] dark:text-[#f2f0e8]">
+                详情
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div th:if="${not #strings.isEmpty(singlePage.content?.content)}"
+           th:utext="${singlePage.content.content}"
+           class="mt-4 halo-content post-body dark:text-[#f2f0e8]"></div>
+      <th:block th:replace="~{modules/comment :: comment(name=${singlePage.metadata.name}, kind='SinglePage', group='content.halo.run')}"></th:block>
+    </article>
+  </div>
+</th:block>
+
+</html>

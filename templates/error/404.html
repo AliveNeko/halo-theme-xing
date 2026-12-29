@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(title = '404 - ' + ${site.title}, content = ~{::content}, head = ~{::head})}">
+
+<th:block th:fragment="head">
+  <title th:text="|404 - ${site.title}|"></title>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="py-12 text-center">
+    <p class="text-5xl font-bold text-zinc-800 dark:text-[#f2f0e8] mb-3">404</p>
+    <h1 class="text-lg font-medium text-zinc-700 dark:text-[#d8d5c9] mb-2">页面不存在</h1>
+    <p class="text-sm text-zinc-500 dark:text-[#a8a496] mb-6">你访问的页面可能已被移除或地址有误。</p>
+    <a th:href="@{/}"
+       class="inline-block bg-zinc-800 text-white text-sm py-1.5 px-4 rounded-sm hover:bg-zinc-700 dark:bg-[#494740] dark:hover:bg-[#59564e] dark:text-[#f2f0e8] transition-colors">
+      返回首页
+    </a>
+  </div>
+</th:block>
+
+</html>

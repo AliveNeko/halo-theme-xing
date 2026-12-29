@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(title = '标签：' + ${tag.spec.displayName} + ' - ' + ${site.title}, content = ~{::content}, head = ~{::head})}">
+
+<th:block th:fragment="head">
+  <title th:text="|标签：${tag.spec.displayName} - ${site.title}|"></title>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="tag-content">
+    <article>
+      <h2 class="item-a" th:text="|标签：${tag.spec.displayName}|"></h2>
+      <p class="my-5 text-base text-zinc-600 dark:text-[#c7c3b6]" th:text="|共有 ${tag.postCount ?: 0} 篇文章|"></p>
+      <ul th:if="${not #lists.isEmpty(posts.items)}" class="space-y-2.5">
+        <li th:each="post : ${posts.items}" class="!list-none !m-0 flex items-baseline">
+          <span th:if="${post.spec.publishTime != null}" th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}" class="archives-li shrink-0"></span>
+          <a th:text="${post.spec.title}" th:href="@{${post.status.permalink}}" class="text-base hover:underline"></a>
+        </li>
+      </ul>
+      <p th:if="${#lists.isEmpty(posts.items)}" class="text-base text-zinc-500 dark:text-[#a8a496] py-6">该标签下暂无文章</p>
+      <ul th:if="${posts.hasPrevious() or posts.hasNext()}" class="flex justify-between pt-3 text-base">
+        <li th:if="${posts.hasPrevious()}"><a th:href="@{${posts.prevUrl}}"><span>上一页</span></a></li>
+        <li th:if="${posts.hasNext()}"><a th:href="@{${posts.nextUrl}}"><span>下一页</span></a></li>
+      </ul>
+    </article>
+  </div>
+</th:block>
+
+</html>
