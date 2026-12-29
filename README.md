@@ -24,6 +24,33 @@
 - **Halo `2.28+` 深度适配**：实现 `templates/layout.html` 页面布局契约，支持 `site.darkLogo` 深浅双 Logo 自动切换，页脚版权自动回退站点配置。
 - **主流插件平滑兼容**：兼容评论、搜索、RSS、Shiki 代码高亮、SEO 工具集、瞬间、友链与图库等插件，未安装或停用时自动降级不报错。
 
+## 安装与升级
+
+要求 Halo 版本 `>=2.28.0`。
+
+### 方式一：本地上传 ZIP
+
+1. 前往 [GitHub Releases](https://github.com/AliveNeko/halo-theme-xing/releases/latest) 下载最新的 `theme-xing-<version>.zip` 附件。
+2. 登录 Halo 管理后台，进入 **外观 → 主题 → 主题管理 → 安装 → 本地上传**，选择该压缩包上传。
+
+### 方式二：远程下载安装
+
+在 Halo 管理后台进入 **外观 → 主题 → 主题管理 → 安装 → 远程下载**，粘贴对应版本的 Release 附件直链（以 `v0.1.0` 为例）：
+
+```text
+https://github.com/AliveNeko/halo-theme-xing/releases/download/v0.1.0/theme-xing-0.1.0.zip
+```
+
+### 上线前预览与启用
+
+1. 安装后可先保持未启用状态，进入 **Xing** 主题设置配置背景、签名、社交链接、页脚信息等（头像留空时自动使用系统设置中的浅色/深色 Logo，版权信息留空时自动回退站点标题与地址）。
+2. 在主题管理中点击 **预览**，或访问 `https://<your-domain>/?preview-theme=theme-xing` 检查实际页面效果。
+3. 确认无误后点击 **启用** 即可切换。
+
+### 后续升级
+
+发布新版本后，在 **外观 → 主题 → 主题管理 → Xing → 升级** 中上传新版 ZIP 即可（无需卸载重装），已保存的主题配置会自动保留。
+
 ## 当前目录结构
 
 ```text
